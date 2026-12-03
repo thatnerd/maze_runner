@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maze Runner: network check</title>
+<style>body{font-family:system-ui;padding:1em;font-size:1.2em}</style>
+<h1>Network check</h1>
+<p>Page loaded: yes</p>
+<p id="live">Live connection: trying…</p>
+<p id="timing"></p>
+<script>
+const ws = new WebSocket(`ws://${location.host}/ws`);
+let count = 0, total = 0, worst = 0, timer;
+const send = () => ws.send(String(performance.now()));
+ws.onopen = () => { send(); timer = setInterval(send, 500); };
+ws.onmessage = e => {
+  const ms = performance.now() - Number(e.data);
+  count += 1; total += ms; worst = Math.max(worst, ms);
+  live.textContent = 'Live connection: working ✅';
+  timing.textContent = `${count} round trips, average ${Math.round(total / count)} ms, worst ${Math.round(worst)} ms`;
+};
+ws.onclose = () => {
+  clearInterval(timer);
+  live.textContent = 'Live connection: closed ❌ (reload to retry)';
+};
+</script>
