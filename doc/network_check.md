@@ -7,6 +7,12 @@
 ## Run (from the repository root)
     .venv/bin/python -m script.network_check
 
+With direnv (`direnv allow` once in the repository), entering the directory puts
+the virtualenv first on `PATH` and the repository root on `PYTHONPATH`, so this
+also works:
+
+    ./script/network_check.py
+
 Open http://localhost:8000/ on the Mac and scan the QR code with a phone on the
 same Wi-Fi. If macOS asks whether to accept incoming connections, allow it.
 Stop with Ctrl-C.
