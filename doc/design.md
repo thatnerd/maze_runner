@@ -19,21 +19,31 @@ Everything is served from the Mac.
 
 ## Mini-language
 
-Valid Python syntax, small subset.
+Valid Python syntax, small subset, implemented in `lib/pages/interpreter.js`.
+It runs on the phone as a generator: it pauses at each robot action, the page
+sends the action to the server, and the server's reply (what the robot now
+senses) is handed back to resume it. The page sets the pace and can stop it at
+any time.
 
-- Statements: `while`, `for i in range(n)`, `if`/`elif`/`else`, `break`,
-  `def` (simple parameters and `return`), assignment
-- Expressions: whole numbers, `True`/`False`, `+ - * //  %`, comparisons,
-  `and`/`or`/`not`
+- Statements: `while`, `for i in range(n)` (also two or three values), `if`/
+  `elif`/`else` (also on one line), `break`, `continue`, `pass`, `def` with
+  values and `return`, `global`, assignment, and `+=`, `-=`, `*=`
+- Expressions: whole numbers, `True`/`False`, `+ - * // %`, comparisons (not
+  chained), `and`/`or`/`not`, parentheses (a line may be split inside them)
 - Comments
 - Movement: `forward()`, `turn_left()`, `turn_right()`
 - Sensing: `wall_ahead()`, `wall_left()`, `wall_right()`, `at_exit()`
 - Memory: `visited_ahead()`, `visited_left()`, `visited_right()`: true if this
   robot has been in that neighboring cell since launch (false through a wall)
-- Functions may call themselves, which allows backtracking searches
-- No `print()`, imports, strings or lists
-
-Errors are shown on the phone with a line number and plain wording.
+- Functions may call themselves (up to 400 deep), which allows backtracking
+- Not available: `print()`, imports, strings, decimals, lists, classes
+- Safety: no access to the page or network. A program that does 100,000 steps
+  without moving the robot is stopped with an explanation.
+- Errors name the line and use plain words. Common slips get a specific hint:
+  a missing `:`, a single `=` in a condition, a command without `()`, wrong
+  capitals (`While`), a misspelled command ("Did you mean 'forward'?"), `else if`.
+- The phone editor must turn off autocapitalize, autocorrect and spellcheck,
+  or phones will capitalize the start of each line.
 
 ## Default script
 
