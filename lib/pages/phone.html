@@ -7,17 +7,27 @@
   canvas{max-width:100%}
   .key{font-size:.9em;color:#555}
   .small{font-size:.85em;color:#555}
+  /* Sideways phones are short: put the maze on the left, notes on the right. */
+  @media (orientation: landscape) {
+    h1{display:none}
+    .layout{display:flex;align-items:center;justify-content:center;gap:1em}
+    .info{width:200px;text-align:left}
+  }
 </style>
 <h1>Maze Runner</h1>
-<canvas id="maze"></canvas>
-<p class="key">🟩 start &nbsp; 🟥 exit</p>
-<p id="live" class="small">Live connection: trying…</p>
-<p id="timing" class="small"></p>
+<div class="layout">
+  <canvas id="maze"></canvas>
+  <div class="info">
+    <p class="key">🟩 start &nbsp; 🟥 exit</p>
+    <p id="live" class="small">Live connection: trying…</p>
+    <p id="timing" class="small"></p>
+  </div>
+</div>
 <script src="/maze.js"></script>
 <script>
 fetch('/maze.json').then(r => r.json()).then(maze => {
   const draw = () => drawMaze(document.getElementById('maze'), maze,
-                              Math.min(window.innerWidth - 16, 600));
+      mazeSize(window.innerWidth, window.innerHeight));
   draw();
   window.addEventListener('resize', draw);
 });
