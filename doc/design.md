@@ -13,7 +13,8 @@ their phones, and watch their robot explore a maze on the big screen.
 
 Student code never runs on the Mac. A phone can only send: join, launch,
 forward, turn left, turn right, stop, re-roll name. Each reply says whether
-there is a wall ahead, left and right, and whether the robot is at the exit.
+there is a wall or a visited cell ahead, left and right, and whether the robot
+is at the exit.
 Everything is served from the Mac.
 
 ## Mini-language
@@ -27,6 +28,9 @@ Valid Python syntax, small subset.
 - Comments
 - Movement: `forward()`, `turn_left()`, `turn_right()`
 - Sensing: `wall_ahead()`, `wall_left()`, `wall_right()`, `at_exit()`
+- Memory: `visited_ahead()`, `visited_left()`, `visited_right()`: true if this
+  robot has been in that neighboring cell since launch (false through a wall)
+- Functions may call themselves, which allows backtracking searches
 - No `print()`, imports, strings or lists
 
 Errors are shown on the phone with a line number and plain wording.
@@ -50,16 +54,21 @@ with commented hints. A complete wall follower is not given.
 
 ## Game rules
 
-- One shared start and one exit. Robots pass through each other.
+- Shared start in the north-west corner, facing east. Robots pass through each
+  other.
+- Normal mode: the exit is a random cell on the east or south edge, so wall
+  following works with or without loops.
+- Hard mode: loops are always on and the exit is in the middle.
 - About 15x15. One path between any two cells by default; host can add loops.
 - `forward()` into a wall does not move the robot and is reported to the student.
 - 4 actions per second (host adjustable), 30 robots.
 - Finishers are ranked by fewest forward moves (turns are not counted).
-- A run has an action limit, and the interpreter stops loops that never act.
+- Each attempt is limited to 3000 actions (moves, turns and bumps),
+  and the interpreter stops loops that never act.
 
 ## Host controls (Mac only)
 
-New maze (ends the run), loops on/off, pause, speed, kick a robot. No automatic
+New maze (ends the run), loops on/off, hard mode, pause, speed, kick a robot. No automatic
 timers. A demo robot is optional, after the rest works.
 
 ## Security
