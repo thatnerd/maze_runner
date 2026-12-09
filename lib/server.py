@@ -1,16 +1,19 @@
 """Network check server: can a phone reach this machine and stay connected?"""
 import io
+import random
 from pathlib import Path
 
 import segno
 from aiohttp import web
 
-from lib import netguard
+from lib import maze as mazes, netguard
 
 PAGES = Path(__file__).parent / 'pages'
 
 
-def create_app(lan_ip, port):
+def create_app(lan_ip, port, maze=None):
+    """Build the web app. A fresh normal-mode maze is made if none is given."""
+    maze = maze or mazes.generate(15, 15, False, random.Random())
     phone_url = f'http://{lan_ip}:{port}/phone'
     allowed_hosts = {f'{h}:{port}' for h in (lan_ip, 'localhost', '127.0.0.1')}
     connected = set()
@@ -29,6 +32,12 @@ def create_app(lan_ip, port):
 
     async def phone(request):
         return web.FileResponse(PAGES / 'phone.html')
+
+    async def maze_json(request):
+        return web.json_response(maze.to_dict())
+
+    async def maze_js(request):
+        return web.FileResponse(PAGES / 'maze.js')
 
     async def qr(request):
         buffer = io.BytesIO()
@@ -61,6 +70,8 @@ def create_app(lan_ip, port):
 
     app = web.Application(middlewares=[local_only])
     app.add_routes([web.get('/', screen), web.get('/phone', phone),
-                    web.get('/qr.svg', qr), web.get('/info', info),
+                    web.get('/qr.svg', qr),
+                    web.get('/maze.json', maze_json),
+                    web.get('/maze.js', maze_js), web.get('/info', info),
                     web.get('/status', status), web.get('/ws', echo)])
     return app

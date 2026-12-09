@@ -1,10 +1,11 @@
 #!/usr/bin/env python
+import random
 import unittest
 
 from aiohttp import WSServerHandshakeError
 from aiohttp.test_utils import TestClient, TestServer
 
-from lib import server
+from lib import maze, server
 
 LAN_IP = '192.168.1.20'
 PORT = 8000
@@ -14,7 +15,9 @@ LAN_HOST = f'{LAN_IP}:{PORT}'
 class TestNetworkCheckServer(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
-        self.client = TestClient(TestServer(server.create_app(LAN_IP, PORT)))
+        self.maze = maze.generate(15, 15, False, random.Random(1))
+        self.client = TestClient(TestServer(
+            server.create_app(LAN_IP, PORT, self.maze)))
         await self.client.start_server()
 
     async def asyncTearDown(self):
@@ -26,6 +29,20 @@ class TestNetworkCheckServer(unittest.IsolatedAsyncioTestCase):
     async def test_phone_page_is_served(self):
         response = await self.get('/phone')
         self.assertEqual(response.status, 200)
+
+    async def test_maze_is_served_as_json(self):
+        response = await self.get('/maze.json')
+        self.assertEqual(response.status, 200)
+        self.assertEqual(await response.json(), self.maze.to_dict())
+
+    async def test_maze_drawing_script_is_served(self):
+        response = await self.get('/maze.js')
+        self.assertEqual(response.status, 200)
+        self.assertIn('javascript', response.content_type)
+
+    async def test_maze_is_refused_for_unknown_host_header(self):
+        response = await self.get('/maze.json', host='evil.example.com')
+        self.assertEqual(response.status, 403)
 
     async def test_unknown_host_header_is_refused(self):
         response = await self.get('/phone', host='evil.example.com')
