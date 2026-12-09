@@ -11,8 +11,8 @@ test('landscape phone is limited by height so the maze fits', () => {
   assert.strictEqual(mazeSize(750, 330), 314);
 });
 
-test('narrow landscape is limited by width left after the side panel', () => {
-  assert.strictEqual(mazeSize(480, 320), 248);
+test('narrow landscape leaves half the width for the controls', () => {
+  assert.strictEqual(mazeSize(480, 320), 224);
 });
 
 test('large screens are capped and tiny ones stay drawable', () => {

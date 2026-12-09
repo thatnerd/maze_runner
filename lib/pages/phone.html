@@ -3,47 +3,65 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maze Runner</title>
 <style>
-  body{font-family:system-ui;margin:0;padding:.5em;text-align:center}
-  canvas{max-width:100%}
-  .key{font-size:.9em;color:#555}
+  *{box-sizing:border-box}
+  body{font-family:system-ui;margin:0;padding:8px}
+  .layout{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .maze{text-align:center}
+  canvas{max-width:100%;display:block;margin:0 auto}
+  .panel{width:100%;max-width:600px}
+  .me{display:flex;align-items:center;justify-content:space-between;gap:.5em;margin-bottom:6px}
+  .dot{display:inline-block;width:1em;height:1em;border-radius:50%;border:2px solid #222;vertical-align:-.15em;background:#ccc}
+  button{font:inherit}
+  textarea{width:100%;height:12em;font:16px/1.35 ui-monospace,Menlo,monospace;padding:8px;
+    border:2px solid #888;border-radius:8px;tab-size:4;white-space:pre;overflow:auto}
+  .keys{display:flex;gap:6px;overflow-x:auto;padding:6px 0;-webkit-overflow-scrolling:touch}
+  .keys button{flex:none;font:15px ui-monospace,Menlo,monospace;padding:8px 10px;
+    border:1px solid #888;border-radius:8px;background:#f4f4f4}
+  .go{display:flex;gap:8px}
+  .go button{flex:1;font-size:1.1em;padding:12px;border:0;border-radius:10px;color:#fff}
+  #launch{background:#1f9d55}
+  #stop{background:#d64545}
+  button:disabled{opacity:.4}
+  #status{margin:.6em 0 .2em}
+  #error{margin:.2em 0;color:#b00020;white-space:pre-wrap}
   .small{font-size:.85em;color:#555}
-  /* Sideways phones are short: put the maze on the left, notes on the right. */
+  .legend{margin:.3em 0}
+  #board{margin:.3em 0;padding-left:1.4em}
   @media (orientation: landscape) {
-    h1{display:none}
-    .layout{display:flex;align-items:center;justify-content:center;gap:1em}
-    .info{width:200px;text-align:left}
+    .layout{flex-direction:row;align-items:flex-start;height:calc(100vh - 16px)}
+    .maze{flex:none}
+    .panel{flex:1;max-width:none;height:100%;overflow-y:auto}
+    textarea{height:8em}
   }
 </style>
-<h1>Maze Runner</h1>
 <div class="layout">
-  <canvas id="maze"></canvas>
-  <div class="info">
-    <p class="key">🟩 start &nbsp; 🟥 exit</p>
-    <p id="live" class="small">Live connection: trying…</p>
-    <p id="timing" class="small"></p>
+  <div class="maze">
+    <canvas id="maze"></canvas>
+    <p class="legend small">🟩 start &nbsp; 🟥 exit</p>
+  </div>
+  <div class="panel">
+    <div class="me">
+      <span><span class="dot" id="dot"></span> <b id="name">Joining…</b></span>
+      <button id="reroll" disabled>New name</button>
+    </div>
+    <textarea id="code" autocapitalize="off" autocorrect="off" autocomplete="off"
+              spellcheck="false" aria-label="Your robot's code"></textarea>
+    <div class="keys" id="keys"></div>
+    <div class="go">
+      <button id="launch" disabled>▶ Launch</button>
+      <button id="stop" disabled>■ Stop</button>
+    </div>
+    <p id="status" role="status"></p>
+    <p id="error" role="alert"></p>
+    <b class="small">Finishers</b>
+    <ol id="board" class="small"></ol>
+    <p class="small"><button id="reset">Reset code</button> <span id="net"></span></p>
   </div>
 </div>
 <script src="/maze.js"></script>
-<script>
-fetch('/maze.json').then(r => r.json()).then(maze => {
-  const draw = () => drawMaze(document.getElementById('maze'), maze,
-      mazeSize(window.innerWidth, window.innerHeight));
-  draw();
-  window.addEventListener('resize', draw);
-});
-
-const ws = new WebSocket(`ws://${location.host}/ws`);
-let count = 0, total = 0, worst = 0, timer;
-const send = () => ws.send(String(performance.now()));
-ws.onopen = () => { send(); timer = setInterval(send, 500); };
-ws.onmessage = e => {
-  const ms = performance.now() - Number(e.data);
-  count += 1; total += ms; worst = Math.max(worst, ms);
-  live.textContent = 'Live connection: working ✅';
-  timing.textContent = `${count} round trips, average ${Math.round(total / count)} ms, worst ${Math.round(worst)} ms`;
-};
-ws.onclose = () => {
-  clearInterval(timer);
-  live.textContent = 'Live connection: closed ❌ (reload to retry)';
-};
-</script>
+<script src="/interpreter.js"></script>
+<script src="/editor_tools.js"></script>
+<script src="/connection.js"></script>
+<script src="/runner.js"></script>
+<script src="/default_code.js"></script>
+<script src="/phone.js"></script>

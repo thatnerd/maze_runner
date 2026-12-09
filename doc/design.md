@@ -12,7 +12,7 @@ their phones, and watch their robot explore a maze on the big screen.
 | Phone page | student's browser | Code editor and mini-language interpreter (plain JavaScript) |
 
 Student code never runs on the Mac. A phone can only send: join, launch,
-forward, turn left, turn right, stop, re-roll name. Each reply says whether
+forward, turn left, turn right, stop, re-roll name (and a ping). Each reply says whether
 there is a wall or a visited cell ahead, left and right, and whether the robot
 is at the exit.
 Everything is served from the Mac.
@@ -50,6 +50,23 @@ any time.
 A short loop that moves and avoids walls but does not reliably reach the exit,
 with commented hints. A complete wall follower is not given.
 
+## Protocol
+
+JSON messages over one WebSocket (`/ws`). Every message from a phone gets one
+reply, in order. The server also pushes a `world` message (started robots and
+the finisher list) to everyone, at most ten times a second.
+
+| Phone sends | Reply |
+| --- | --- |
+| `join` (optional saved `name`, `color`) | `joined`: id, identity, maze, senses |
+| `launch` | `launched`: senses |
+| `action` (`forward`, `turn_left`, `turn_right`) | `result`: senses, bumped, state, moves |
+| `stop`, `reroll`, `ping` | `stopped`, `identity`, `pong` |
+| anything invalid | `error` with a message that is safe to show |
+
+The server paces each robot to one action per interval (4 a second by default),
+whatever the phone does. Messages over 4 KB close the connection.
+
 ## Student experience
 
 - Random name and unique color, with a re-roll button. One robot per phone.
@@ -58,9 +75,11 @@ with commented hints. A complete wall follower is not given.
 - Every launch starts at the beginning of the maze.
 - Code, name and color are saved on the phone and survive reloads, Back, new
   mazes and server restarts. Private browsing may discard them.
-- Leaving or reloading the page stops the robot; press Launch again.
-- A locked screen or app switch freezes the robot. It resumes if the student
-  returns within 60 seconds, and is removed after that.
+- Leaving or reloading the page removes the robot (its finish, if any, stays on
+  the list). The page reconnects by itself and gets the same name and color back
+  if they are free; press Launch again.
+- Not built yet: freezing the robot for 60 seconds when the screen locks. For now
+  a locked screen that drops the connection removes the robot like leaving does.
 
 ## Game rules
 
@@ -95,6 +114,12 @@ timers. A demo robot is optional, after the rest works.
 `lib/` server and pages, `script/` launch commands, `test/` unittest (Python)
 and `node --test` (interpreter), `doc/`. Tests first. MIT license. Club details
 live in a config file as placeholders.
+
+## Status
+
+Built: network check, maze generation, game rules, interpreter, protocol, phone
+page (maze with robots, editor, Launch and Stop). Not built: big-screen maze and
+robots, host controls, new maze and hard mode switches, the 60 second grace.
 
 ## Order of work
 
